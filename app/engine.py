@@ -72,6 +72,10 @@ class MotorAtendimento:
             return f"{saudacao} {self.MENU_PRINCIPAL}", "MENU", True, False
 
         if sessao.estado_atual == "MENU":
+            if comando in {"oi", "olá", "ola", "menu", "bom dia", "boa tarde", "boa noite"}:
+                saudacao = f"Olá, {nome}!" if nome else "Olá!"
+                return f"{saudacao} {self.MENU_PRINCIPAL}", "MENU", True, False
+
             if comando in {"1", "cep"} or "cep" in comando:
                 return (
                     "Por favor, digite o CEP com 8 números (ex: 30130000):",
@@ -145,10 +149,18 @@ if __name__ == "__main__":
     init_db()
     motor = MotorAtendimento(repo=AtendimentoRepository())
     print("=== Simulador do Motor Conversacional (digite 'q' para sair) ===")
-    telefone_teste = "31999990000"
+    telefone_teste = input("Telefone (Enter para 31999990000): ").strip() or "31999990000"
+    nome_teste = input("Seu nome (opcional, Enter para pular): ").strip() or None
     while True:
         entrada = input("\nVocê: ")
         if entrada.strip().lower() == "q":
             break
-        resultado = motor.processar_mensagem(telefone=telefone_teste, texto=entrada, nome="Victor")
+        resultado = motor.processar_mensagem(
+            telefone=telefone_teste,
+            texto=entrada,
+            nome=nome_teste,
+        )
         print(f"Bot [{resultado['estado_atual']}]:\n{resultado['resposta']}")
+        if not resultado["ativa"]:
+            print("\n=== Sessão finalizada. ===")
+            break
